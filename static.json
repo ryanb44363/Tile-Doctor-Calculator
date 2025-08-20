@@ -1,9 +1,0 @@
-{
-    "root": ".",
-    "clean_urls": true,
-    "https_only": true,
-    "headers": {
-      "/**": { "Cache-Control": "no-store" }
-    }
-  }
-  
