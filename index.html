@@ -11,12 +11,13 @@
       --panel:#ffffff;        /* cards */
       --muted:#4a4e57;        /* text secondary */
       --text:#212934;         /* text primary */
-      --brand:#e11e3a;        /* Tile Doctor red */
+      --brand:#e11e3a;        /* Tile Doctor red (kept for buttons) */
       --brand-2:#212934;      /* Tile Doctor navy/dark */
       --warn:#f59e0b;         /* orange (kept) */
       --good:#65bc7b;         /* Tile Doctor green */
       --bad:#ef4444;          /* red */
       --border:#e2e2e2;       /* borders */
+      --powergel:#95bc3d;     /* <-- requested lime green */
     }
     *{box-sizing:border-box}
     body{margin:0;background:linear-gradient(180deg,#ffffff,#f9f9fb);color:var(--text);font:16px/1.5 'Open Sans', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial}
@@ -69,7 +70,10 @@
 <body>
   <div class="wrap">
     <header>
-      <h1>Sustainability Savings Calculator</h1>
+      <div style="display:flex;align-items:center;gap:12px">
+        <img src="https://storage.googleapis.com/msgsndr/sTSKkTMByv31KA2tHDXM/media/68a5ebbb440c5bd9d7653ac9.png" alt="Tile Doctor Logo" style="height:40px;width:auto;">
+        <h1>Sustainability Savings Calculator</h1>
+      </div>
       <span class="pill">Tile Doctor brand · PowerGel & Starlike</span>
     </header>
 
@@ -92,8 +96,8 @@
             <label for="coverage">Coverage per bag (SF)</label>
             <select id="coverage">
               <option value="100">General (≈100 SF/bag)</option>
-              <option value="60">1/4" × 1/4" × 1/4" trowel (≈60 SF/bag)</option>
-              <option value="40">1/2" × 1/2" × 1/2" trowel (≈40 SF/bag)</option>
+              <option value="60">1/4&quot; × 1/4&quot; × 1/4&quot; trowel (≈60 SF/bag)</option>
+              <option value="40">1/2&quot; × 1/2&quot; × 1/2&quot; trowel (≈40 SF/bag)</option>
               <option value="35">Large-Format Tile (≈35 SF/bag)</option>
               <option value="custom">Custom…</option>
             </select>
@@ -173,12 +177,14 @@
             <div id="barBase" style="background:linear-gradient(180deg,#6b7280,#9aa3af);"></div>
           </div>
           <div class="bar">
-            <div id="barPG" style="background:linear-gradient(180deg,#b30f2b,#e11e3a);"></div>
+            <!-- CHANGED to #95bc3d -->
+            <div id="barPG" style="background:linear-gradient(180deg,var(--powergel),var(--powergel));"></div>
           </div>
         </div>
         <div class="legend">
           <span><i class="swatch" style="background:#9aa3af"></i> Baseline thinset CO₂</span>
-          <span><i class="swatch" style="background:#e11e3a"></i> PowerGel CO₂</span>
+          <!-- CHANGED swatch to #95bc3d -->
+          <span><i class="swatch" style="background:#95bc3d"></i> PowerGel CO₂</span>
         </div>
         <div class="form-row" style="margin-top:12px">
           <div>
@@ -256,7 +262,7 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
- 
+
     const inputs = [
       'area','waste','coverage','coverageCustom','bagsOverride','bagWt','pctStd','pctPG','co2Factor',
       'groutUnitsPer100','starlikeUnitsPer100','epoxyCO2PerUnit','cementPctGrout','vocCompetitor','epoxyDensity'
@@ -273,8 +279,14 @@
     $('resetBtn').addEventListener('click', () => { location.reload(); });
     $('printBtn').addEventListener('click', () => window.print());
 
-    function fmt(n, unit=''){ if(isNaN(n)) return '–'; return Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(n) + (unit?` ${unit}`:''); }
-    function fmt1(n, unit=''){ if(isNaN(n)) return '–'; return Intl.NumberFormat('en-US',{maximumFractionDigits:1}).format(n) + (unit?` ${unit}`:''); }
+    function fmt(n, unit=''){
+      if(isNaN(n)) return '–';
+      return Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(n) + (unit ? ` ${unit}` : '');
+    }
+    function fmt1(n, unit=''){
+      if(isNaN(n)) return '–';
+      return Intl.NumberFormat('en-US',{maximumFractionDigits:1}).format(n) + (unit ? ` ${unit}` : '');
+    }
     function ceil(n){ return Math.ceil(n); }
 
     function recalc(){
