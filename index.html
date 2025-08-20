@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tile Doctor • Sustainability Savings Calculator</title>
+  <style>
+    :root{
+      /* Tile Doctor brand palette based on tiledoctor.com */
+      --bg:#ffffff;           /* page background */
+      --panel:#ffffff;        /* cards */
+      --muted:#4a4e57;        /* text secondary */
+      --text:#212934;         /* text primary */
+      --brand:#e11e3a;        /* Tile Doctor red */
+      --brand-2:#212934;      /* Tile Doctor navy/dark */
+      --warn:#f59e0b;         /* orange (kept) */
+      --good:#65bc7b;         /* Tile Doctor green */
+      --bad:#ef4444;          /* red */
+      --border:#e2e2e2;       /* borders */
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#ffffff,#f9f9fb);color:var(--text);font:16px/1.5 'Open Sans', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial}
+    .wrap{max-width:1100px;margin:32px auto;padding:0 20px}
+    header{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+    header h1{font-size:24px;margin:0;letter-spacing:.2px}
+    .card{background:linear-gradient(180deg,var(--panel),#ffffff);border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .grid{display:grid;gap:16px}
+    @media(min-width:900px){.grid.cols-3{grid-template-columns: 2fr 1.3fr 1.3fr}}
+    @media(min-width:900px){.grid.cols-2{grid-template-columns:1.4fr 1fr}}
+
+    /* inputs */
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-row.three{grid-template-columns:repeat(3,1fr)}
+    label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
+    input[type="number"], select{width:100%;padding:12px 12px;border-radius:12px;border:1px solid var(--border);background:#ffffff;color:var(--text)}
+    input[type="checkbox"]{transform:scale(1.1)}
+    .muted{color:var(--muted)}
+    .small{font-size:12px}
+    .pill{display:inline-block;padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:#f2f3f5;color:var(--muted);font-size:12px}
+
+    /* headline */
+    .headline{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+    .headline .big{font-size:36px;font-weight:800;color:var(--brand)}
+    .headline .sub{color:var(--muted)}
+
+    /* KPI tiles */
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+    .kpi{background:#f9f9fb;border:1px solid var(--border);border-radius:14px;padding:14px}
+    .kpi h3{margin:0 0 6px 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    .kpi .val{font-size:28px;font-weight:800;color:var(--brand-2)}
+
+    /* bars */
+    .bars{display:flex;gap:18px;align-items:flex-end;height:200px;padding:12px;background:linear-gradient(180deg,#f9fafb,#ffffff);border:1px dashed var(--border);border-radius:12px}
+    .bar{flex:1;display:flex;align-items:flex-end;justify-content:center}
+    .bar div{width:70%;border-radius:8px 8px 0 0}
+    .bar .lbl{margin-top:8px;text-align:center;font-size:12px;color:var(--muted)}
+    .bar .num{font-size:13px;margin-top:2px;text-align:center;color:var(--brand-2)}
+    .legend{display:flex;gap:10px;align-items:center;margin-top:8px;color:var(--muted)}
+    .swatch{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:6px}
+
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{cursor:pointer;user-select:none;border:1px solid var(--border);background:var(--brand);color:#fff;padding:10px 14px;border-radius:12px}
+    .btn:active{transform:translateY(1px)}
+
+    details{border:1px solid var(--border);border-radius:12px;padding:12px;background:#f9f9fb}
+    summary{cursor:pointer;color:var(--brand)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Sustainability Savings Calculator</h1>
+      <span class="pill">Tile Doctor brand · PowerGel & Starlike</span>
+    </header>
+
+    <div class="grid cols-3">
+      <!-- Inputs -->
+      <section class="card">
+        <h2 style="margin:0 0 10px 0">Project Inputs</h2>
+        <div class="form-row">
+          <div>
+            <label for="area">Project size (square feet)</label>
+            <input id="area" type="number" min="0" value="5000" />
+          </div>
+          <div>
+            <label for="waste">Waste factor (%)</label>
+            <input id="waste" type="number" min="0" max="50" value="10" />
+          </div>
+        </div>
+        <div class="form-row three" style="margin-top:10px">
+          <div>
+            <label for="coverage">Coverage per bag (SF)</label>
+            <select id="coverage">
+              <option value="100">General (≈100 SF/bag)</option>
+              <option value="60">1/4" × 1/4" × 1/4" trowel (≈60 SF/bag)</option>
+              <option value="40">1/2" × 1/2" × 1/2" trowel (≈40 SF/bag)</option>
+              <option value="35">Large-Format Tile (≈35 SF/bag)</option>
+              <option value="custom">Custom…</option>
+            </select>
+          </div>
+          <div id="customCoverageWrap" style="display:none">
+            <label for="coverageCustom">Custom coverage (SF/bag)</label>
+            <input id="coverageCustom" type="number" min="1" value="100" />
+          </div>
+          <div>
+            <label for="bagsOverride">Bags (optional override)</label>
+            <input id="bagsOverride" type="number" min="0" placeholder="auto" />
+          </div>
+        </div>
+
+        <details style="margin-top:14px">
+          <summary>Advanced assumptions</summary>
+          <div class="form-row" style="margin-top:10px">
+            <div>
+              <label for="bagWt">Bag weight (lb)</label>
+              <input id="bagWt" type="number" min="1" value="44" />
+            </div>
+            <div>
+              <label for="pctStd">Baseline thinset cement (%)</label>
+              <input id="pctStd" type="number" min="0" max="100" value="45" />
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:10px">
+            <div>
+              <label for="pctPG">PowerGel cement (%)</label>
+              <input id="pctPG" type="number" min="0" max="100" value="29" />
+            </div>
+            <div>
+              <label for="co2Factor">CO₂ per lb cement</label>
+              <input id="co2Factor" type="number" step="0.01" min="0" value="0.90" />
+            </div>
+          </div>
+        </details>
+
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn" id="resetBtn">Reset to defaults</button>
+          <button class="btn" id="printBtn">Print / Save PDF</button>
+        </div>
+      </section>
+
+      <!-- Headline + KPIs -->
+      <section class="card" id="headlineCard">
+        <div class="headline">
+          <div>
+            <div class="sub small">Estimated direct reductions by specifying PowerGel</div>
+            <div class="big" id="headlineBig">…</div>
+          </div>
+        </div>
+        <div class="kpis">
+          <div class="kpi">
+            <h3>Cement saved</h3>
+            <div class="val" id="cementSaved">–</div>
+            <div class="small muted" id="cementPerBag">Per-bag savings –</div>
+          </div>
+          <div class="kpi">
+            <h3>CO₂ saved</h3>
+            <div class="val" id="co2Saved">–</div>
+            <div class="small muted" id="co2Baseline">Baseline CO₂ –</div>
+          </div>
+          <div class="kpi">
+            <h3>Estimated bags</h3>
+            <div class="val" id="bagsTotal">–</div>
+            <div class="small muted" id="bagsNote">Calculated from SF & coverage</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Visual comparison -->
+      <section class="card">
+        <h2 style="margin:0 0 10px 0">CO₂ comparison (Thinset only)</h2>
+        <div class="bars" id="bars">
+          <div class="bar">
+            <div id="barBase" style="background:linear-gradient(180deg,#6b7280,#9aa3af);"></div>
+          </div>
+          <div class="bar">
+            <div id="barPG" style="background:linear-gradient(180deg,#b30f2b,#e11e3a);"></div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="swatch" style="background:#9aa3af"></i> Baseline thinset CO₂</span>
+          <span><i class="swatch" style="background:#e11e3a"></i> PowerGel CO₂</span>
+        </div>
+        <div class="form-row" style="margin-top:12px">
+          <div>
+            <div class="small muted">Baseline CO₂</div>
+            <div id="co2BaseNum" class="num">–</div>
+          </div>
+          <div>
+            <div class="small muted">PowerGel CO₂</div>
+            <div id="co2PGNum" class="num">–</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Grout module -->
+    <section class="card" style="margin-top:16px">
+      <h2 style="margin:0 0 10px 0">Grout: Starlike Epoxy vs Cement Grout</h2>
+      <div class="form-row three">
+        <div>
+          <label for="groutUnitsPer100">Cement grout units per 100 SF</label>
+          <input id="groutUnitsPer100" type="number" min="0" step="0.01" value="1.20" />
+        </div>
+        <div>
+          <label for="starlikeUnitsPer100">Starlike units per 100 SF</label>
+          <input id="starlikeUnitsPer100" type="number" min="0" step="0.01" value="1.20" />
+        </div>
+        <div>
+          <label for="epoxyCO2PerUnit">Starlike CO₂ per 11 lb unit (lb)</label>
+          <input id="epoxyCO2PerUnit" type="number" min="0" step="0.01" value="0" />
+        </div>
+      </div>
+      <div class="form-row three" style="margin-top:10px">
+        <div>
+          <label for="cementPctGrout">Cement content in cement grout (%)</label>
+          <input id="cementPctGrout" type="number" min="0" max="100" value="45" />
+        </div>
+        <div>
+          <label for="vocCompetitor">Avg epoxy VOC (g/L)</label>
+          <input id="vocCompetitor" type="number" min="0" step="0.1" value="50" />
+        </div>
+        <div>
+          <label for="epoxyDensity">Starlike density (kg/L)</label>
+          <input id="epoxyDensity" type="number" min="0" step="0.01" value="1.10" />
+        </div>
+      </div>
+      <div class="kpis" style="margin-top:10px">
+        <div class="kpi">
+          <h3>CO₂ saved vs cement grout</h3>
+          <div class="val" id="groutCO2Saved">–</div>
+          <div class="small muted">Assumes 0.90 lb CO₂/lb cement</div>
+        </div>
+        <div class="kpi">
+          <h3>VOC avoided vs avg epoxy</h3>
+          <div class="val" id="vocSaved">–</div>
+          <div class="small muted">Starlike ≈ 0 g/L</div>
+        </div>
+        <div class="kpi">
+          <h3>Units required (cement / Starlike)</h3>
+          <div class="val" id="groutUnitsNeeded">–</div>
+          <div class="small muted">11 lb (5 kg) units</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h2 style="margin:0 0 10px 0">Notes & Assumptions</h2>
+      <ul class="small muted" style="margin:0 0 0 20px;line-height:1.7">
+        <li>Baseline thinset cement content 45% vs PowerGel 29% per 44 lb bag. Edit in Advanced assumptions.</li>
+        <li>CO₂ factor set to 0.90 lb CO₂ per lb cement. Editable.</li>
+        <li>Coverage presets are illustrative; use your official coverage tables for accuracy.</li>
+        <li>Grout module: CO₂ for Starlike is an input; enter EPD value when available. VOC for Starlike assumed ≈ 0 g/L.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const inputs = [
+      'area','waste','coverage','coverageCustom','bagsOverride','bagWt','pctStd','pctPG','co2Factor',
+      'groutUnitsPer100','starlikeUnitsPer100','epoxyCO2PerUnit','cementPctGrout','vocCompetitor','epoxyDensity'
+    ].map($);
+
+    const coverage = $('coverage');
+    const customWrap = $('customCoverageWrap');
+    coverage.addEventListener('change', () => {
+      customWrap.style.display = coverage.value === 'custom' ? 'block' : 'none';
+      recalc();
+    });
+
+    inputs.forEach(el => el && el.addEventListener('input', recalc));
+    $('resetBtn').addEventListener('click', () => { location.reload(); });
+    $('printBtn').addEventListener('click', () => window.print());
+
+    function fmt(n, unit=''){ if(isNaN(n)) return '–'; return Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(n) + (unit?` ${unit}`:''); }
+    function fmt1(n, unit=''){ if(isNaN(n)) return '–'; return Intl.NumberFormat('en-US',{maximumFractionDigits:1}).format(n) + (unit?` ${unit}`:''); }
+    function ceil(n){ return Math.ceil(n); }
+
+    function recalc(){
+      const projectSF = parseFloat($('area').value||0);
+      const wastePct = Math.min(Math.max(parseFloat($('waste').value||0),0),100)/100; // 0..1
+      const bagWt = parseFloat($('bagWt').value||44);
+      const pctStd = (parseFloat($('pctStd').value||45)/100);
+      const pctPG  = (parseFloat($('pctPG').value||29)/100);
+      const co2PerLb = parseFloat($('co2Factor').value||0.90);
+
+      const coverageSel = $('coverage').value === 'custom' ? parseFloat($('coverageCustom').value||100) : parseFloat($('coverage').value||100);
+
+      let bags = 0;
+      const override = $('bagsOverride').value;
+      if(override && parseFloat(override) > 0){
+        bags = parseFloat(override);
+      } else {
+        const usablePerBag = coverageSel * (1 - wastePct);
+        bags = usablePerBag > 0 ? ceil(projectSF / usablePerBag) : 0;
+      }
+
+      const cementStdBag = bagWt * pctStd;   // lb
+      const cementPGBag  = bagWt * pctPG;    // lb
+      const cementPerBagSavings = Math.max(cementStdBag - cementPGBag, 0);
+
+      const cementStdTotal = cementStdBag * bags;
+      const cementPGTotal  = cementPGBag  * bags;
+      const cementSaved = Math.max(cementStdTotal - cementPGTotal, 0);
+      const co2Base = cementStdTotal * co2PerLb;
+      const co2PG   = cementPGTotal  * co2PerLb;
+      const co2Saved = Math.max(co2Base - co2PG, 0);
+
+      $('headlineBig').textContent = `${fmt(co2Saved,'lb CO₂')} and ${fmt(cementSaved,'lb cement')} avoided`;
+
+      $('cementSaved').textContent = fmt(cementSaved,'lb');
+      $('co2Saved').textContent = fmt(co2Saved,'lb');
+      $('bagsTotal').textContent = fmt(bags);
+      $('cementPerBag').textContent = `Per-bag savings ≈ ${fmt1(cementPerBagSavings,'lb')}`;
+      $('co2Baseline').textContent = `Baseline CO₂ ≈ ${fmt1(co2Base,'lb')}`;
+
+      const maxCO2 = Math.max(co2Base, co2PG, 1);
+      const hBase = 180 * (co2Base / maxCO2);
+      const hPG   = 180 * (co2PG   / maxCO2);
+      $('barBase').style.height = `${Math.max(hBase,4)}px`;
+      $('barPG').style.height   = `${Math.max(hPG,4)}px`;
+      $('co2BaseNum').textContent = fmt(co2Base,'lb');
+      $('co2PGNum').textContent   = fmt(co2PG,'lb');
+
+      const unitsPer100Cement = parseFloat($('groutUnitsPer100').value||0);
+      const unitsPer100Star   = parseFloat($('starlikeUnitsPer100').value||0);
+      const epoxyCO2Unit      = parseFloat($('epoxyCO2PerUnit').value||0); // lb per 11 lb unit
+      const cementPctGrout    = parseFloat($('cementPctGrout').value||45)/100;
+      const vocCompetitor     = parseFloat($('vocCompetitor').value||50); // g/L
+      const epoxyDensity      = parseFloat($('epoxyDensity').value||1.1); // kg/L
+
+      const unitsCement = (projectSF/100) * unitsPer100Cement;
+      const unitsStar   = (projectSF/100) * unitsPer100Star;
+
+      const cementPerCementBag = 25 * cementPctGrout; // lb
+      const co2PerCementBag = cementPerCementBag * co2PerLb; // lb CO2 per bag of cement grout
+      const co2CementGrout = unitsCement * co2PerCementBag; // treating "unit" as a 25 lb bag equivalent
+      const co2Starlike = unitsStar * epoxyCO2Unit; // lb
+      const co2GroutSaved = Math.max(co2CementGrout - co2Starlike, 0);
+      $('groutCO2Saved').textContent = fmt(co2GroutSaved,'lb');
+      $('groutUnitsNeeded').textContent = `${fmt1(unitsCement)} / ${fmt1(unitsStar)} units`;
+
+      const kgPerUnit = 11 * 0.45359237; // 11 lb to kg
+      const litersPerUnit = epoxyDensity > 0 ? (kgPerUnit / epoxyDensity) : 0;
+      const litersTotal = unitsStar * litersPerUnit; // L of material used
+      const vocAvoidedGrams = Math.max(vocCompetitor * litersTotal, 0); // g
+      $('vocSaved').textContent = isFinite(vocAvoidedGrams) ? `${Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(vocAvoidedGrams)} g` : '–';
+    }
+
+    recalc();
+  </script>
+</body>
+</html>
